@@ -101,7 +101,7 @@ const INDEX_HTML = `<!DOCTYPE html>
     .legend-swatch { width: 12px; height: 12px; border-radius: 2px; }
     #main { display: flex; flex: 1; overflow: hidden; }
     #gantt-container { flex: 1; overflow: auto; position: relative; }
-    #gantt-svg { width: 100%; display: block; }
+    #gantt-svg { width: 100%; display: block; user-select: none; }
     #detail-panel { width: 380px; border-left: 1px solid #333; overflow-y: auto; background: #1e1e1e; padding: 12px; font-size: 12px; flex-shrink: 0; }
     #detail-panel h3 { color: #9cdcfe; margin-bottom: 10px; font-size: 14px; }
     .detail-row { margin-bottom: 8px; }

@@ -152,6 +152,7 @@ function handleWheel(e: WheelEvent): void {
 
 function handleMouseDown(e: MouseEvent): void {
   if (e.button !== 0) return;
+  e.preventDefault();
   isPanning = true;
   didDrag = false;
   panStartX = e.clientX;
