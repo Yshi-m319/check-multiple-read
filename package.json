@@ -1,0 +1,19 @@
+{
+  "name": "check-multiple-read",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Detect redundant re-reads of the same file ranges within a Claude Code session log",
+  "bin": {
+    "check-multiple-read": "./src/cli.ts"
+  },
+  "scripts": {
+    "start": "tsx src/cli.ts",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
