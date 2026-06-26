@@ -1,3 +1,4 @@
+import { intersectionLength, type LineRange } from "./lineRange.js";
 import type {
   FileEventReport,
   FileReport,
@@ -5,17 +6,9 @@ import type {
   ReadEvent,
 } from "./types.js";
 
-type Range = { start: number; end: number };
-
-function intersectionLength(a: Range, b: Range): number {
-  const start = Math.max(a.start, b.start);
-  const end = Math.min(a.end, b.end);
-  return end >= start ? end - start + 1 : 0;
-}
-
 /** Merge ranges and return total covered line count intersecting `range`. */
-function overlapAgainstUnion(range: Range, previous: Range[]): number {
-  const merged: Range[] = [];
+function overlapAgainstUnion(range: LineRange, previous: LineRange[]): number {
+  const merged: LineRange[] = [];
   for (const r of [...previous].sort((x, y) => x.start - y.start)) {
     const last = merged[merged.length - 1];
     if (last && r.start <= last.end + 1) {
@@ -50,10 +43,10 @@ export function buildFileReports(
     let lastReadTimestamp: string | null = null;
 
     sorted.forEach((event, index) => {
-      const previousRanges: Range[] = sorted
+      const previousRanges: LineRange[] = sorted
         .slice(0, index)
         .map((e) => ({ start: e.lineStart, end: e.lineEnd }));
-      const currentRange: Range = { start: event.lineStart, end: event.lineEnd };
+      const currentRange: LineRange = { start: event.lineStart, end: event.lineEnd };
 
       const overlapsWithPreviousEventIndices = sorted
         .slice(0, index)

@@ -1,11 +1,5 @@
 import type { ToolCallEvent } from "./eventModel.js";
-
-function intersects(
-  a: { lineStart: number; lineEnd: number },
-  b: { lineStart: number; lineEnd: number },
-): boolean {
-  return Math.min(a.lineEnd, b.lineEnd) >= Math.max(a.lineStart, b.lineStart);
-}
+import { rangesIntersect } from "./lineRange.js";
 
 /**
  * ファイル×行範囲が重なるイベントのグループ（連結成分）を返す。
@@ -41,9 +35,9 @@ export function buildOverlapGroups(events: ToolCallEvent[]): string[][] {
         const a = evts[i]!;
         const b = evts[j]!;
         if (
-          intersects(
-            { lineStart: a.lineStart!, lineEnd: a.lineEnd! },
-            { lineStart: b.lineStart!, lineEnd: b.lineEnd! },
+          rangesIntersect(
+            { start: a.lineStart!, end: a.lineEnd! },
+            { start: b.lineStart!, end: b.lineEnd! },
           )
         ) {
           union(a.toolUseId, b.toolUseId);

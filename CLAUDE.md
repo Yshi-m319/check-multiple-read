@@ -10,13 +10,14 @@ Claude Codeのセッションログ（`~/.claude/projects/**/*.jsonl`）を解�
 | [src/cli.ts](src/cli.ts) | 無駄なRead検出をJSONで出力するCLI（旧機能） | [src/types.ts](src/types.ts)の`ReadEvent`/`MutationEvent` 経由 [src/jsonlParser.ts](src/jsonlParser.ts) |
 | [src/server.ts](src/server.ts) | セッションをガントチャートで可視化するWebサーバー（新機能） | [src/eventModel.ts](src/eventModel.ts)の`ToolCallEvent` 経由 `parseAllEvents` |
 
-**2つのデータモデルが並存している点に注意**: `ReadEvent`系は「読み込みイベントのみ」を扱い重複検出に特化、`ToolCallEvent`系は「全ツール呼び出し」を保持し可視化に使う。新機能追加時にどちらを拡張すべきか迷ったら、CLI（JSON報告）向けなら前者、可視化サーバー向けなら後者。両者で行範囲のoverlap判定ロジックは概念的に重複しており（[src/overlap.ts](src/overlap.ts) と [src/highlightEngine.ts](src/highlightEngine.ts)）、将来的に統合する余地がある。
+**2つのデータモデルが並存している点に注意**: `ReadEvent`系は「読み込みイベントのみ」を扱い重複検出に特化、`ToolCallEvent`系は「全ツール呼び出し」を保持し可視化に使う。新機能追加時にどちらを拡張すべきか迷ったら、CLI（JSON報告）向けなら前者、可視化サーバー向けなら後者。両者の行範囲overlap判定の核（2区間が重なるか/何行重なるか）は[src/lineRange.ts](src/lineRange.ts)に共通化済み。[src/overlap.ts](src/overlap.ts)は区間マージによる和集合カバレッジ判定、[src/highlightEngine.ts](src/highlightEngine.ts)はUnion-Findによるグルーピングと、その上のロジックは用途別に異なるため統合していない。
 
 ## 主要ファイルの役割
 
 - [src/jsonlParser.ts](src/jsonlParser.ts) / [src/eventModel.ts](src/eventModel.ts) — jsonlの`tool_use`/`tool_result`行をパースする2つの実装（用途別、上記参照）
 - [src/bashFileReadParser.ts](src/bashFileReadParser.ts) — `Bash`内の`cat`/`sed -n`/`head`/`tail`コマンド文字列からファイル読み込み範囲をベストエフォートで抽出
 - [src/sessionLocator.ts](src/sessionLocator.ts) — CLI用。cwdから`~/.claude/projects/<encoded-cwd>/`配下の最新セッションjsonlを解決
+- [src/lineRange.ts](src/lineRange.ts) — 2行範囲の重複判定（`intersectionLength`/`rangesIntersect`）の共通実装
 - [src/overlap.ts](src/overlap.ts) — `ReadEvent`同士の行範囲重複を区間マージで判定（CLI用）
 - [src/highlightEngine.ts](src/highlightEngine.ts) — `ToolCallEvent`同士のファイル×行範囲重複をUnion-Findでグルーピング（サーバー用、ハイライト機能）
 - [src/laneLayout.ts](src/laneLayout.ts) — ガントチャートの並列実行レーン割当（区間スケジューリングの貪欲法）
